@@ -1,10 +1,7 @@
 package edu.metrostate.ics342.mediatracker.ui.auth
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -15,9 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -64,30 +59,26 @@ fun RegisterScreen(
         verticalArrangement   = Arrangement.Center,
         horizontalAlignment   = Alignment.CenterHorizontally
     ) {
-
-        Image(
-            painter = painterResource(id = edu.metrostate.ics342.mediatracker.R.drawable.logo),
-            contentDescription = "Login Screen Logo",
-            modifier = Modifier
-                .size(75.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(20.dp))
-                .padding(18.dp)
-            ,
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimaryContainer)
+        Icon(
+            imageVector        = Icons.Filled.SmartDisplay,
+            contentDescription = null,
+            tint               = MaterialTheme.colorScheme.primary,
+            modifier           = Modifier.size(48.dp)
         )
 
         Spacer(Modifier.height(8.dp))
 
         Text(
             stringResource(R.string.register_title),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(Modifier.height(8.dp))
 
         Text(
             stringResource(R.string.create_account_tagline),
-            style     = MaterialTheme.typography.bodyMedium,
+            style     = MaterialTheme.typography.titleMedium,
             color     = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
@@ -97,24 +88,6 @@ fun RegisterScreen(
         OutlinedTextField(
             value           = displayName,
             onValueChange   = viewModel::onDisplayNameChange,
-            label           = { Text(stringResource(R.string.register_display_name)) },
-            singleLine      = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Text,
-                imeAction    = ImeAction.Next
-            ),
-            keyboardActions = KeyboardActions(
-                onNext = { focusManager.moveFocus(FocusDirection.Down) }
-            ),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        OutlinedTextField(
-            value           = username,
-            onValueChange   = viewModel::onUsernameChange,
             label           = { Text(stringResource(R.string.register_username)) },
             singleLine      = true,
             keyboardOptions = KeyboardOptions(
@@ -124,9 +97,7 @@ fun RegisterScreen(
             keyboardActions = KeyboardActions(
                 onNext = { focusManager.moveFocus(FocusDirection.Down) }
             ),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
-
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(Modifier.height(12.dp))
@@ -143,12 +114,25 @@ fun RegisterScreen(
             keyboardActions = KeyboardActions(
                 onNext = { focusManager.moveFocus(FocusDirection.Down) }
             ),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
-
+            modifier = Modifier.fillMaxWidth()
         )
 
+        Spacer(Modifier.height(12.dp))
 
+        OutlinedTextField(
+            value           = username,
+            onValueChange   = viewModel::onUsernameChange,
+            label           = { Text(stringResource(R.string.register_username)) },
+            singleLine      = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Text,
+                imeAction    = ImeAction.Next
+            ),
+            keyboardActions = KeyboardActions(
+                onNext = { focusManager.moveFocus(FocusDirection.Down) }
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
 
         Spacer(Modifier.height(12.dp))
 
@@ -165,9 +149,7 @@ fun RegisterScreen(
             keyboardActions = KeyboardActions(
                 onNext = { focusManager.moveFocus(FocusDirection.Down) }
             ),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
-
+            modifier = Modifier.fillMaxWidth()
         )
 
         Spacer(Modifier.height(12.dp))
@@ -185,9 +167,7 @@ fun RegisterScreen(
             keyboardActions = KeyboardActions(
                 onDone = { focusManager.clearFocus(); viewModel.onRegisterClick() }
             ),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
-
+            modifier = Modifier.fillMaxWidth()
         )
 
         if (errorMsg != null) {
@@ -206,8 +186,7 @@ fun RegisterScreen(
             enabled  = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp),
-            shape = RoundedCornerShape(20.dp)
+                .height(48.dp)
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
@@ -223,9 +202,7 @@ fun RegisterScreen(
         Spacer(Modifier.height(16.dp))
 
         TextButton(onClick = onNavigateToLogin) {
-            Text(stringResource(R.string.sign_in_prompt), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(" ")
-            Text(stringResource(R.string.sign_in_button))
+            Text(stringResource(R.string.login_prompt))
         }
     }
 }
