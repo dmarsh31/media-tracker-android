@@ -1,5 +1,6 @@
 package edu.metrostate.ics342.mediatracker.ui.detail
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +17,8 @@ import androidx.compose.material.icons.outlined.StarHalf
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import edu.metrostate.ics342.mediatracker.R
 import edu.metrostate.ics342.mediatracker.data.FakeMediaRepository
@@ -41,11 +45,25 @@ import kotlin.math.roundToInt
 fun MediaDetailScreen(
     mediaId: Int,
     onNavigateBack: () -> Unit,
-    onWriteReview: (Int) -> Unit
+    onWriteReview: (Int) -> Unit,
+    viewModel: MediaDetailViewModel = viewModel()
 ) {
+    LaunchedEffect(mediaId) {
+        viewModel.loadMediaDetails(mediaId)
+    }
     // Not wired to the API yet — show the hardcoded MediaDetail sample.
-    val detail = FakeMediaRepository.sampleMediaDetail
-    val reviews = FakeMediaRepository.sampleReviews
+    val detailState  by viewModel.mediaDetail.collectAsState()
+    val reviews by viewModel.reviews.collectAsState()
+    if (detailState  == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+    val detail: MediaDetail = detailState!!
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
