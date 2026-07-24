@@ -3,6 +3,8 @@ package edu.metrostate.ics342.mediatracker.data.model
 import android.content.Context
 import edu.metrostate.ics342.mediatracker.R
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
+
 
 /**
  * Full detail payload returned by GET /media/{id}.
@@ -44,3 +46,4 @@ fun MediaDetail.creatorCredit(context: Context): String = when (mediaType) {
     "show"  -> creator  ?: context.getString(R.string.media_unknown_creator)
     else    -> ""
 }
+

@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import edu.metrostate.ics342.mediatracker.R
 import edu.metrostate.ics342.mediatracker.data.FakeMediaRepository
+import edu.metrostate.ics342.mediatracker.data.model.LibraryStatus
 import edu.metrostate.ics342.mediatracker.data.model.MediaDetail
 import edu.metrostate.ics342.mediatracker.data.model.Review
 import edu.metrostate.ics342.mediatracker.data.model.creatorCredit
@@ -51,9 +52,14 @@ fun MediaDetailScreen(
     LaunchedEffect(mediaId) {
         viewModel.loadMediaDetails(mediaId)
     }
-    // Not wired to the API yet — show the hardcoded MediaDetail sample.
+
     val detailState  by viewModel.mediaDetail.collectAsState()
     val reviews by viewModel.reviews.collectAsState()
+    val libraryStatus = viewModel.libraryStatus.collectAsState()
+    val isLibraryLoading = viewModel.isLibraryLoading.collectAsState()
+    val isFavorite = viewModel.isFavorite.collectAsState()
+    val isFavoriteLoading = viewModel.isFavoriteLoading.collectAsState()
+
     if (detailState  == null) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -127,23 +133,60 @@ fun MediaDetailScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Button(
-                    onClick = { /* TODO: add to library */ },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(stringResource(R.string.detail_add_want_to))
-                }
-                OutlinedButton(
-                    onClick = { /* TODO: save */ },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        Icons.Outlined.FavoriteBorder,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                if (isLibraryLoading.value) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(32.dp)
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.detail_save))
+                } else if (libraryStatus.value == null) {
+                    Button(
+                        onClick = {
+                            viewModel.addToLibrary(mediaId, LibraryStatus.WANT_TO)
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(stringResource(R.string.detail_add_want_to))
+                    }
+                } else {
+                    Button(
+                        onClick = {
+                            viewModel.removeFromLibrary(mediaId)
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(stringResource(R.string.remove_from_library))
+                    }
+                }
+
+                if (isFavoriteLoading.value) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(32.dp)
+                    )
+                } else {
+                    OutlinedButton(
+                        onClick = {
+                            if (isFavorite.value) {
+                                viewModel.removeFavorite(mediaId)
+                            } else {
+                                viewModel.addFavorite(mediaId)
+                            }
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.FavoriteBorder,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+
+                        Spacer(Modifier.width(6.dp))
+
+                        Text(
+                            text = if (isFavorite.value)
+                                stringResource(R.string.remove_favorite)
+                            else
+                                stringResource(R.string.detail_save)
+                        )
+                    }
                 }
             }
 
