@@ -47,6 +47,7 @@ fun LibraryScreen(
     val selectedStatus by viewModel.filterState.collectAsState()
     var selectedType   by rememberSaveable { mutableStateOf("all") }
 
+
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(title = { Text(stringResource(edu.metrostate.ics342.mediatracker.R.string.library_title)) })
 

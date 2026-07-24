@@ -116,6 +116,7 @@
 
     <!-- Media Detail -->
     <string name="detail_add_want_to">+ Want to</string>
+    <string name="remove_from_library">Remove From Library</string>
     <string name="detail_save">Save</string>
     <string name="detail_about">About</string>
     <string name="detail_not_yet_rated">Not yet rated</string>
@@ -140,5 +141,6 @@
     <string name="error_invalid_credentials">Invalid Credentials</string>
     <string name="register_success">Registration Success</string>
     <string name="sign_up_button">Sign Up</string>
+    <string name="remove_favorite">Remove Favorite</string>
 
 </resources>
