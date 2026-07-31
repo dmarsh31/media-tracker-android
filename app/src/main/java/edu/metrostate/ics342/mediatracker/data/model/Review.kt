@@ -11,3 +11,10 @@ data class Review(
     val user: UserProfile? = null,
     val media: Media? = null
 )
+@Serializable
+data class CreateReviewRequest(
+    val mediaId: Int,
+    val rating: Int,
+    val reviewText: String? = null,
+    val shareToFeed: Boolean = false
+)

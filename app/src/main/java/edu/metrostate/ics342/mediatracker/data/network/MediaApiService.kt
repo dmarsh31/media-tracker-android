@@ -1,6 +1,7 @@
 package edu.metrostate.ics342.mediatracker.data.network
 
 import edu.metrostate.ics342.mediatracker.data.Favorite
+import edu.metrostate.ics342.mediatracker.data.model.CreateReviewRequest
 import edu.metrostate.ics342.mediatracker.data.model.LibraryItem
 import edu.metrostate.ics342.mediatracker.data.model.LibraryStatus
 import edu.metrostate.ics342.mediatracker.data.model.Media
@@ -84,5 +85,9 @@ interface MediaApiService {
         @Path("mediaId") mediaId: Int
     ): Response<Unit>
 
+    @POST("reviews")
+    suspend fun postReview(
+        @Body request: CreateReviewRequest
+    ): Response<Review>
 
 }

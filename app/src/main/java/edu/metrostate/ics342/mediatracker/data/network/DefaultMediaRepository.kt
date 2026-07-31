@@ -3,6 +3,7 @@ package edu.metrostate.ics342.mediatracker.data.network
 import android.util.Log
 import edu.metrostate.ics342.mediatracker.data.Favorite
 import edu.metrostate.ics342.mediatracker.data.SessionRepository
+import edu.metrostate.ics342.mediatracker.data.model.CreateReviewRequest
 import edu.metrostate.ics342.mediatracker.data.model.LibraryItem
 import edu.metrostate.ics342.mediatracker.data.model.LibraryStatus
 import edu.metrostate.ics342.mediatracker.data.model.Media
@@ -149,5 +150,56 @@ class DefaultMediaRepository(sessionRepository: SessionRepository) {
             hasMore = hasMore
         )
     }
+
+    suspend fun createReview(
+        mediaId: Int,
+        rating: Int,
+        reviewText: String? = null,
+        shareToFeed: Boolean = false
+    ): Result<Review> {
+        return try {
+            val response = api.postReview(
+                CreateReviewRequest(
+                    mediaId = mediaId,
+                    rating = rating,
+                    reviewText = reviewText,
+                    shareToFeed = shareToFeed
+                )
+            )
+
+            when {
+                response.isSuccessful -> {
+                    val review = response.body()
+
+                    if (review != null) {
+                        Result.success(review)
+                    } else {
+                        Result.failure(
+                            Exception("The server returned an empty response.")
+                        )
+                    }
+                }
+
+                response.code() == 409 -> {
+                    Result.failure(ReviewAlreadyExistsException())
+                }
+
+                else -> {
+                    Result.failure(
+                        Exception(
+                            "Failed to create review. Error ${response.code()}."
+                        )
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+
 }
+
+class ReviewAlreadyExistsException :
+    Exception("You have already reviewed this item.")
 
