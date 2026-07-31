@@ -142,5 +142,10 @@
     <string name="register_success">Registration Success</string>
     <string name="sign_up_button">Sign Up</string>
     <string name="remove_favorite">Remove Favorite</string>
+    <string name="reviewTitle">Write Review</string>
+    <string name="reviewPostReviewButton">Post</string>
+    <string name="reviewYourRating">Your rating</string>
+    <string name="reviewYourReview">Your review</string>
+    <string name="reviewTextboxNote">What did you think?</string>
 
 </resources>

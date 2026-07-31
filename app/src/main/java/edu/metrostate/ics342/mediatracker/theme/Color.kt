@@ -51,6 +51,9 @@ val DarkOnPrimary        = Color(0xFF1E1B4B)
 val DarkPrimaryContainer = Color(0xFF2D2B6E)
 val DarkOnPrimaryContainer = Color(0xFFE0E7FF)
 
+val starEmpty = Color.Gray
+val starFilled = Color(0xFFFFC107)
+
 //Progress Colors
 val WantTo              = Color(0xFF7C3AED)
 val WantToContainer     = Color(0xFFEDE9FE)
