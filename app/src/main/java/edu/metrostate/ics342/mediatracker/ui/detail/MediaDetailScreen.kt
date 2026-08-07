@@ -228,7 +228,10 @@ fun MediaDetailScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SectionCaption(
-                    text = stringResource(R.string.detail_reviews_count, detail.reviewCount),
+                    text = stringResource(
+                        R.string.detail_reviews_count,
+                        reviews.size
+                    ),
                     modifier = Modifier.weight(1f)
                 )
                 if (hasReviewed.value == true) {
@@ -253,7 +256,7 @@ fun MediaDetailScreen(
                                 },
                                 onClick = {
                                     showMenu = false
-                                    //onEditReview(detail.id)
+                                    onWriteReview(detail.id)
                                 }
                             )
 

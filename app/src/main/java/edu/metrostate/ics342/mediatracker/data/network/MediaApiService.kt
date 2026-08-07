@@ -98,7 +98,7 @@ interface MediaApiService {
         val reviewText: String
     )
 
-    @PATCH("reviews/{id}")
+    @PUT("reviews/{id}")
     suspend fun updateReview(
         @Path("id") reviewId: Int,
         @Body request: UpdateReviewRequest

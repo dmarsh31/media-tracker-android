@@ -154,5 +154,7 @@
     <string name="cancel">Cancel</string>
     <string name="confirm_delete_message">Are you sure</string>
     <string name="confirm_delete_title">Confirm Delete</string>
+    <string name="editReviewTitle">Edit Review</string>
+    <string name="updateReviewPostReviewButton">Update</string>
 
 </resources>

@@ -67,8 +67,31 @@ fun WriteReviewScreen(
     val reviewText by viewModel.reviewText.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val hasReviewed = viewModel.hasReviewed.collectAsState()
+    val reviewSaved by viewModel.reviewSaved.collectAsState()
+
+    var title = R.string.reviewTitle
+    var buttonText = R.string.reviewPostReviewButton
+
+    if (hasReviewed.value == true){
+        title = R.string.editReviewTitle
+        buttonText = R.string.updateReviewPostReviewButton
+    }
+
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearError()
+        }
+    }
 
 
+    LaunchedEffect(reviewSaved) {
+        if (reviewSaved) {
+            viewModel.clearReviewSaved()
+            onNavigateBack()
+        }
+    }
     LaunchedEffect(errorMessage) {
         errorMessage?.let {
             snackbarHostState.showSnackbar(it)
@@ -85,7 +108,7 @@ fun WriteReviewScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = stringResource(R.string.reviewTitle)
+                        text = stringResource(title)
                     )
                 },
                 navigationIcon = {
@@ -101,7 +124,11 @@ fun WriteReviewScreen(
                 actions = {
                     Button(
                         onClick = {
-                            viewModel.postReview(mediaId, reviewText)
+                            if (hasReviewed.value == true) {
+                                viewModel.updateReview()
+                            } else {
+                                viewModel.postReview(mediaId, reviewText)
+                            }
                         },
                         shape = RoundedCornerShape(50),
                         contentPadding = PaddingValues(
@@ -110,7 +137,7 @@ fun WriteReviewScreen(
                         ),
                         modifier = Modifier.padding(end = 8.dp)
                     ) {
-                        Text(stringResource(R.string.reviewPostReviewButton))
+                        Text(stringResource(buttonText))
                     }
                 }
             )
