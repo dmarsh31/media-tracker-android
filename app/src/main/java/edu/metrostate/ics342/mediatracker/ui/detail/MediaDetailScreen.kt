@@ -19,6 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +44,7 @@ import edu.metrostate.ics342.mediatracker.theme.OnMovieContainer
 import kotlin.math.roundToInt
 
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediaDetailScreen(
@@ -59,6 +63,11 @@ fun MediaDetailScreen(
     val isLibraryLoading = viewModel.isLibraryLoading.collectAsState()
     val isFavorite = viewModel.isFavorite.collectAsState()
     val isFavoriteLoading = viewModel.isFavoriteLoading.collectAsState()
+    val reviewState = viewModel.reviewState.collectAsState()
+    val hasReviewed = viewModel.hasReviewed.collectAsState()
+
+    var showMenu by remember { mutableStateOf(false) }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
 
     if (detailState  == null) {
         Box(
@@ -209,6 +218,10 @@ fun MediaDetailScreen(
 
             Spacer(Modifier.height(20.dp))
 
+            if (reviewState.value == MediaDetailViewModel.ReviewState.Loading){
+                CircularProgressIndicator()
+                return
+            }
             // ── Reviews ──────────────────────────────────────────────────────
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -218,14 +231,90 @@ fun MediaDetailScreen(
                     text = stringResource(R.string.detail_reviews_count, detail.reviewCount),
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = { onWriteReview(detail.id) }) {
-                    Text(stringResource(R.string.detail_write_review))
+                if (hasReviewed.value == true) {
+                    Box {
+                        TextButton(
+                            onClick = {
+                                showMenu = true
+                            }
+                        ) {
+                            Text(stringResource(R.string.your_review))
+                        }
+
+                        DropdownMenu(
+                            expanded = showMenu,
+                            onDismissRequest = {
+                                showMenu = false
+                            }
+                        ) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(stringResource(R.string.edit_review))
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    //onEditReview(detail.id)
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = {
+                                    Text(stringResource(R.string.delete_review))
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    showDeleteConfirmation = true
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    TextButton(
+                        onClick = {
+                            onWriteReview(detail.id)
+                        }
+                    ) {
+                        Text(stringResource(R.string.detail_write_review))
+                    }
+                }
+
+                if (showDeleteConfirmation) {
+                    AlertDialog(
+                        onDismissRequest = {
+                            showDeleteConfirmation = false
+                        },
+                        title = {
+                            Text(stringResource(R.string.confirm_delete_title))
+                        },
+                        text = {
+                            Text(stringResource(R.string.confirm_delete_message))
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    showDeleteConfirmation = false
+                                    viewModel.deleteReview()
+                                }
+                            ) {
+                                Text(stringResource(R.string.delete_review))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = {
+                                    showDeleteConfirmation = false
+                                }
+                            ) {
+                                Text(stringResource(R.string.cancel))
+                            }
+                        }
+                    )
                 }
             }
 
             Spacer(Modifier.height(4.dp))
 
-            if (reviews.isEmpty()) {
+            if (reviewState.value == MediaDetailViewModel.ReviewState.Empty) {
                 Text(
                     text = stringResource(R.string.detail_no_reviews),
                     style = MaterialTheme.typography.bodyMedium,

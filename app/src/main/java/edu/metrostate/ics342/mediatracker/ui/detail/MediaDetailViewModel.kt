@@ -19,6 +19,9 @@ class MediaDetailViewModel(application: Application) : AndroidViewModel(applicat
     private val mediaRepository =
         DefaultMediaRepository(DefaultSessionRepository(application))
 
+    private val sessionRepository =
+        DefaultSessionRepository(application)
+
     private val _mediaId = MutableStateFlow(-1)
     val mediaId: StateFlow<Int> = _mediaId.asStateFlow()
 
@@ -28,15 +31,15 @@ class MediaDetailViewModel(application: Application) : AndroidViewModel(applicat
     private val _reviews = MutableStateFlow<List<Review>>(emptyList())
     val reviews: StateFlow<List<Review>> = _reviews.asStateFlow()
 
+
+
     // Library state
 
     private val _libraryStatus = MutableStateFlow<LibraryStatus?>(null)
-    val libraryStatus: StateFlow<LibraryStatus?> =
-        _libraryStatus.asStateFlow()
+    val libraryStatus: StateFlow<LibraryStatus?> = _libraryStatus.asStateFlow()
 
     private val _isLibraryLoading = MutableStateFlow(false)
-    val isLibraryLoading: StateFlow<Boolean> =
-        _isLibraryLoading.asStateFlow()
+    val isLibraryLoading: StateFlow<Boolean> = _isLibraryLoading.asStateFlow()
 
     // Favorite state
 
@@ -47,6 +50,23 @@ class MediaDetailViewModel(application: Application) : AndroidViewModel(applicat
     private val _isFavoriteLoading = MutableStateFlow(false)
     val isFavoriteLoading: StateFlow<Boolean> =
         _isFavoriteLoading.asStateFlow()
+
+    private var _reviewState = MutableStateFlow<ReviewState?>(null)
+    val reviewState: StateFlow<ReviewState?> = _reviewState.asStateFlow()
+
+    private var _hasReviewed = MutableStateFlow<Boolean?>(null)
+    val hasReviewed: StateFlow<Boolean?> = _hasReviewed.asStateFlow()
+
+    private var _reviewId = MutableStateFlow<Int?>(null)
+    val reviewID: StateFlow<Int?> = _reviewId.asStateFlow()
+
+
+
+    enum class ReviewState{
+        Loading,
+        Empty,
+        Error
+    }
 
     fun setMediaId(id: Int) {
         _mediaId.value = id
@@ -139,6 +159,9 @@ class MediaDetailViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             _isLibraryLoading.value = true
             _isFavoriteLoading.value = true
+            _reviewState.value = ReviewState.Loading
+
+
 
             try {
                 _mediaDetail.value =
@@ -146,6 +169,7 @@ class MediaDetailViewModel(application: Application) : AndroidViewModel(applicat
 
                 _reviews.value =
                     mediaRepository.getReviews(mediaId = id)
+                checkIfReviewed(id)
 
                 val libraryItem =
                     mediaRepository.getLibraryItem(mediaId = id)
@@ -175,6 +199,70 @@ class MediaDetailViewModel(application: Application) : AndroidViewModel(applicat
             } finally {
                 _isLibraryLoading.value = false
                 _isFavoriteLoading.value = false
+                if (_reviews.value.isEmpty()){
+                    _reviewState.value = ReviewState.Empty
+                } else {
+                    _reviewState.value = null
+                }
+            }
+        }
+    }
+
+    private suspend fun checkIfReviewed(id: Int) {
+        val userId = sessionRepository.getUser()?.id
+
+        if (userId == null) {
+            _hasReviewed.value = false
+            _reviewId.value = null
+            return
+        }
+
+        try {
+            val userReviews = mediaRepository.getReviews(
+                mediaId = id,
+                userId = userId
+            )
+
+            val userReview = userReviews.firstOrNull()
+
+            _hasReviewed.value = userReview != null
+            _reviewId.value = userReview?.id
+
+            Log.d(
+                "hasReview",
+                "Has reviewed: ${_hasReviewed.value}, review ID: ${_reviewId.value}"
+            )
+        } catch (e: Exception) {
+            _hasReviewed.value = false
+            _reviewId.value = null
+
+            Log.e(
+                "MediaDetails",
+                "Failed to load user's review",
+                e
+            )
+        }
+    }
+
+    fun deleteReview() {
+        viewModelScope.launch {
+            val reviewId = _reviewId.value ?: return@launch
+
+            try {
+                mediaRepository.deleteReview(reviewId)
+
+                _reviews.value = _reviews.value.filterNot {
+                    it.id == reviewId
+                }
+
+                _hasReviewed.value = false
+                _reviewId.value = null
+            } catch (e: Exception) {
+                Log.e(
+                    "MediaDetails",
+                    "Failed to delete review",
+                    e
+                )
             }
         }
     }

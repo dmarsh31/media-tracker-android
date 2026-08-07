@@ -147,5 +147,12 @@
     <string name="reviewYourRating">Your rating</string>
     <string name="reviewYourReview">Your review</string>
     <string name="reviewTextboxNote">What did you think?</string>
+    <string name="your_review">Your review</string>
+    <string name="review_options">Review options</string>
+    <string name="edit_review">Edit review</string>
+    <string name="delete_review">Delete review</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm_delete_message">Are you sure</string>
+    <string name="confirm_delete_title">Confirm Delete</string>
 
 </resources>

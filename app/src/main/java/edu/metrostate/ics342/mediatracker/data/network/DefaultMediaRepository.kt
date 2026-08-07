@@ -197,8 +197,48 @@ class DefaultMediaRepository(sessionRepository: SessionRepository) {
         }
     }
 
+    suspend fun updateReview(
+        reviewId: Int,
+        rating: Int,
+        reviewText: String
+    ): Review {
+        require(rating in 1..5) {
+            "Rating must be between 1 and 5."
+        }
+
+        require(reviewText.length <= 500) {
+            "Review text cannot exceed 500 characters."
+        }
+
+        val response = api.updateReview(
+            reviewId = reviewId,
+            request = MediaApiService.UpdateReviewRequest(
+                rating = rating,
+                reviewText = reviewText
+            )
+        )
+
+        if (response.isSuccessful) {
+            return response.body()
+                ?: throw IllegalStateException(
+                    "Update succeeded, but the response body was empty."
+                )
+        }
+
+        throw HttpException(response)
+    }
+
+    suspend fun deleteReview(reviewId: Int) {
+        val response = api.deleteReview(reviewId)
+
+        if (!response.isSuccessful) {
+            throw HttpException(response)
+        }
+    }
+
 
 }
+
 
 class ReviewAlreadyExistsException :
     Exception("You have already reviewed this item.")
