@@ -123,6 +123,7 @@ object FakeMediaRepository {
      */
     val sampleReviews = listOf(
         Review(
+            id = 1,
             userId     = "user-003",
             mediaId    = 1080,
             rating     = 5,
@@ -131,6 +132,7 @@ object FakeMediaRepository {
             user       = userPriya
         ),
         Review(
+            id = 2,
             userId     = "user-004",
             mediaId    = 1080,
             rating     = 4,

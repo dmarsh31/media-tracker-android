@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import edu.metrostate.ics342.mediatracker.R
 import edu.metrostate.ics342.mediatracker.theme.starEmpty
 import edu.metrostate.ics342.mediatracker.theme.starFilled
-
+import androidx.compose.ui.platform.testTag
 @Composable
 fun StarRatingRow(
     rating: Int,
@@ -30,18 +30,13 @@ fun StarRatingRow(
             IconButton(
                 onClick = {
                     onRatingChange(starNumber)
-                }
+                },
+                modifier = Modifier.testTag("rating_star_$starNumber")
             ) {
                 Icon(
-                    painter = painterResource(
-                        id = R.drawable.star
-                    ),
+                    painter = painterResource(R.drawable.star),
                     contentDescription = "$starNumber star rating",
-                    tint = if (starNumber <= rating) {
-                        starFilled
-                    } else {
-                        starEmpty
-                    },
+                    tint = if (starNumber <= rating) starFilled else starEmpty,
                     modifier = Modifier.size(40.dp)
                 )
             }
